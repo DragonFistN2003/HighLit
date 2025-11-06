@@ -55,7 +55,7 @@ class Project(models.Model):
 class ProjectFile(models.Model):
     FILE_TYPE = (
         ('report' , 'Report'),
-        ('presintation' , 'Presintation'),
+        ('presentation' , 'Presentation'),
         ('image' , 'Image'),
         ('video' , 'Video'),
         ('other' , 'Other')
@@ -63,13 +63,16 @@ class ProjectFile(models.Model):
 
     id = models.UUIDField(primary_key=True , editable=False , default=uuid.uuid4)
     project = models.ForeignKey(Project , on_delete=models.CASCADE, related_name='files')
+    file_type = models.CharField(max_length=20, choices=FILE_TYPE)
     file = models.URLField(max_length=1024)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.project.title} - {self.file_type}"
+        return f"{self.project.title} - {self.get_file_type_display()}"
     
 class ProjectLink(models.Model):
+    def __str__(self):
+        return f"{self.project.title} - {self.get_link_type_display()}"
     LINK_TYPE = (
         ('github', 'GitHub'),
         ('drive', 'Google Drive'),
@@ -82,6 +85,8 @@ class ProjectLink(models.Model):
     url = models.URLField(max_length=1024)
 
 class ProjectComment(models.Model):
+    def __str__(self):
+        return f"{self.project.title} comment by {self.author.email if self.author else 'Unknown'}"
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='comments')
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
